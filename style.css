@@ -1,0 +1,578 @@
+ /* =========================================================
+           CSS ÉCRIT EN « MOBILE FIRST »
+           1. Tout le haut du fichier = la version TÉLÉPHONE.
+           2. Tout en bas, les blocs @media (min-width: ...) ajoutent
+              les changements pour les écrans plus grands :
+              - à partir de 601px  : tablette
+              - à partir de 901px  : grande tablette / petit ordi (grille 7 colonnes)
+              - à partir de 1025px : ordinateur (menu complet en haut)
+           ========================================================= */
+
+        :root {
+            --bleu-principal: #375ea9;
+            --texte-noir: #1a1a1a;
+            --transition-douce: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            --gris-tres-clair: #fcfcfc;
+            --bordure: #eeeeee;
+            --overlay-couleur: rgba(26, 26, 26, 0.8);
+            
+            /* Polices harmonisées */
+            --font-titre: 'Schibsted Grotesk', 'Arial Black', sans-serif;
+            --font-corps: 'Martel Sans', Helvetica, sans-serif;
+
+            /* Grille InDesign (12 cols de 88px + 11 gouttières de 24px = 1320px) */
+            --max-largeur-grille: 1320px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+
+        body {
+            font-family: var(--font-corps);
+            background-color: white;
+            color: var(--texte-noir);
+            line-height: 1.6;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* --- NAVIGATION FIXE --- */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 4000;
+            transition: padding var(--transition-douce);
+        }
+
+        /* Barre blanche pleine largeur avec une fine ligne en bas,
+           affichée dès qu'on a quitté l'accueil bleu (classe nav-solid ajoutée en JS) */
+        .navbar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 100vw;
+            transform: translateX(-50%);
+            background: white;
+            border-bottom: 1px solid var(--bordure);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: -1;
+        }
+        .navbar.nav-solid::before { opacity: 1; }
+
+        .logo-link { display: block; width: 45px; transition: var(--transition-douce); }
+        .logo-svg { width: 100%; filter: brightness(0) invert(1); transition: var(--transition-douce); }
+        .logo-dark { filter: none; }
+
+        /* Menu en ligne : caché sur téléphone, affiché sur ordinateur (voir en bas) */
+        .desktop-nav { display: none; gap: 30px; }
+        .desktop-nav a {
+            color: white;
+            text-decoration: none;
+            font-size: clamp(1rem, 1.5vw, 1.2rem);
+            font-weight: 600;
+            transition: opacity 0.3s ease, color 0.3s ease;
+        }
+        .desktop-nav a:hover { opacity: 0.7; }
+        .desktop-nav.is-dark a { color: var(--texte-noir); }
+
+        /* --- NAVIGATION BURGER (MOBILE) --- */
+        .burger-trigger {
+            position: fixed;
+            top: 38px;
+            right: 24px;
+            width: 30px;
+            height: 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .burger-trigger span {
+            display: block;
+            width: 100%;
+            height: 2px;
+            background: white;
+            transition: var(--transition-douce);
+            border-radius: 2px;
+        }
+
+        .burger-trigger.is-dark span { background: var(--texte-noir); }
+        .burger-active span:nth-child(1) { transform: translateY(9px) rotate(45deg) !important; background: var(--texte-noir) !important; }
+        .burger-active span:nth-child(2) { opacity: 0; }
+        .burger-active span:nth-child(3) { transform: translateY(-9px) rotate(-45deg) !important; background: var(--texte-noir) !important; }
+
+        .full-menu {
+            position: fixed;
+            inset: 0;
+            background: white;
+            z-index: 4500;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform: translateY(-100%);
+            transition: transform 0.6s cubic-bezier(0.85, 0, 0.15, 1);
+        }
+
+        .full-menu.active { transform: translateY(0); }
+        .full-menu ul { list-style: none; text-align: center; }
+        .full-menu li { margin: 25px 0; }
+        .full-menu a {
+            text-decoration: none;
+            color: var(--texte-noir);
+            font-size: 2rem;
+            font-weight: 900;
+            font-family: var(--font-titre);
+            text-transform: uppercase;
+        }
+
+        /* --- SECTION HERO (ACCUEIL) --- */
+        .section-hero {
+            background-color: var(--bleu-principal);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 120px 0 40px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg-motif {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            height: 100%;
+            width: auto;
+            pointer-events: none;
+            opacity: 0.55; 
+            z-index: 1;
+            filter: brightness(0) invert(1); 
+        }
+
+        .hero-container {
+            max-width: var(--max-largeur-grille);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            color: white;
+            padding: 0 20px;
+            z-index: 2;
+        }
+
+        .hero-title { 
+            font-family: var(--font-titre);
+            line-height: 1.05; 
+            margin-bottom: 20px; 
+        }
+        .hero-title .main-title { font-size: clamp(3.5rem, 10vw, 10.5rem); display: block; }
+        .hero-title .sub-title { font-size: clamp(2rem, 5vw, 5.5rem); display: block; }
+        
+        .hero-subtitle { 
+            font-size: clamp(1.1rem, 2vw, 1.4rem); 
+            font-weight: 600; 
+            opacity: 0.9; 
+        }
+
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: var(--max-largeur-grille);
+            z-index: 3;
+            background: none;
+            border: none;
+            display: flex;
+            justify-content: flex-start;
+        }
+        
+        .scroll-indicator-btn {
+            background-color: white;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 50px;
+            font-family: var(--font-corps);
+            font-size: 0.8rem;
+            font-weight: 900;
+            color: var(--texte-noir);
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        
+        .scroll-indicator-btn:hover {
+            transform: translateY(2px);
+            opacity: 0.95;
+        }
+        
+        .scroll-indicator-btn::after {
+            content: '';
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-right: 2px solid var(--texte-noir);
+            border-bottom: 2px solid var(--texte-noir);
+            transform: rotate(45deg);
+            margin-top: -3px;
+        }
+
+        /* --- SECTIONS STANDARDS --- */
+        .section-white { 
+            min-height: auto;
+            padding: 60px 0;
+            position: relative;
+        }
+
+        .section-container {
+            max-width: var(--max-largeur-grille);
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        .section-title {
+            font-family: var(--font-titre);
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            text-transform: uppercase;
+            margin-bottom: 50px;
+            color: var(--bleu-principal);
+        }
+
+        /* --- GRILLE DES PROJETS --- */
+        /* Téléphone : une seule colonne, les cases les unes sous les autres.
+           Tablette (3 colonnes) et ordinateur (7 colonnes) : voir en bas. */
+        .project-grid-wrapper {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+            width: 100%;
+        }
+
+        /* --- DESIGN DE CHAQUE BLOC --- */
+        .mosaic-item {
+            position: relative;
+            display: block;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #f0f0f0;
+            border-radius: 25px;
+            height: 260px;
+            cursor: pointer;
+            text-decoration: none;
+            /* Garde chaque case sur sa propre couche graphique :
+               plus de rechargement ni de scintillement au scroll */
+            transform: translateZ(0);
+            backface-visibility: hidden;
+            color: white;
+        }
+
+        /* Formats alternatifs spécifiques */
+        .item-circle { border-radius: 50%; } /* Cercle parfait pour le petit bouton isolé */
+        .red-placeholder { background-color: #f00000; }
+
+        /* Effets de survol (Hover) */
+        .mosaic-overlay {
+            position: absolute;
+            inset: 0;
+            background-color: var(--overlay-couleur);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .mosaic-overlay h3 {
+            font-family: var(--font-titre);
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            transform: translateY(10px);
+            transition: transform 0.4s ease;
+        }
+
+        .mosaic-overlay p {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            transform: translateY(10px);
+            transition: transform 0.4s ease 0.1s;
+        }
+
+        .mosaic-item:hover .mosaic-overlay { opacity: 1; }
+        .mosaic-item:hover h3, .mosaic-item:hover p { transform: translateY(0); }
+
+        /* Écrans tactiles : pas de survol possible, donc le titre est toujours visible en bas de l'image */
+        @media (hover: none) {
+            .mosaic-overlay {
+                opacity: 1;
+                justify-content: flex-end;
+                background: linear-gradient(to top, rgba(26, 26, 26, 0.8), transparent 60%);
+            }
+            .mosaic-overlay h3, .mosaic-overlay p { transform: none; }
+            .mosaic-overlay p { opacity: 0.9; }
+        }
+
+        /* --- CONTACT --- */
+        #contact {
+            background-color: var(--bleu-principal);
+            padding-bottom: 0; 
+        }
+
+        #contact .section-title {
+            color: white;
+        }
+
+        .contact-container {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: auto;
+            background-color: var(--bleu-principal);
+            padding: 40px 0 0 0; 
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 40px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .contact-block {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .contact-block h3 {
+            font-family: var(--font-titre);
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: white;
+        }
+
+        .contact-block p, .contact-block a {
+            font-size: clamp(1.1rem, 2vw, 1.4rem);
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .contact-block a:hover { opacity: 0.8; }
+
+        .contact-footer {
+            display: flex;
+            justify-content: flex-end;
+            width: 100%;
+            margin-top: 50px;
+        }
+
+        /* Même logo que la barre de menu, en blanc ; la hauteur fixe sa taille */
+        .contact-logo {
+            width: auto;
+            height: 140px;
+            object-fit: contain;
+            display: block;
+            opacity: 0.9;
+            filter: brightness(0) invert(1); 
+            transition: opacity 0.3s ease;
+        }
+        
+        .contact-logo:hover { opacity: 1; }
+
+        /* --- MODALE --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 6000;
+            inset: 0;
+            background-color: white;
+            backdrop-filter: blur(10px);
+            justify-content: center;
+            align-items: flex-start;
+            padding: 80px 20px;
+            overflow-y: auto;
+        }
+
+        .modal-grid {
+            width: 100%;
+            max-width: var(--max-largeur-grille);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 35px;
+            align-items: start;
+            margin: 0 auto;
+        }
+
+        .modal-close {
+            position: fixed;
+            top: 25px;
+            right: 5%;
+            color: var(--texte-noir);
+            font-size: 35px;
+            cursor: pointer;
+            z-index: 7000;
+            transition: transform 0.3s ease;
+        }
+        .modal-close:hover { transform: scale(1.2); }
+
+        .modal-main-img {
+            width: 100%;
+            height: auto;
+            max-height: 50vh;
+            object-fit: contain;
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            display: block;
+        }
+
+        .modal-right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            text-align: left;
+        }
+
+        .modal-extra-images {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .modal-extra-images img {
+            width: 100%;
+            height: auto;
+            object-fit: cover;
+            border-radius: 4px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.04);
+        }
+
+        .modal-info h3 { 
+            font-family: var(--font-titre);
+            text-transform: uppercase; 
+            color: var(--bleu-principal); 
+            font-size: 2rem;
+            margin-bottom: 12px; 
+            letter-spacing: 1px;
+        }
+
+        .modal-info p {
+            color: var(--texte-noir);
+            font-size: 1rem;
+            opacity: 0.85;
+            line-height: 1.7;
+            white-space: pre-line;
+        }
+
+        /* =========================================================
+           TABLETTE : à partir de 601px de large
+           ========================================================= */
+        @media (min-width: 601px) {
+            .section-white { padding: 100px 0; }
+            .section-container { padding: 0 24px; }
+            .hero-container { padding: 0 24px; }
+            .scroll-indicator { width: calc(100% - 48px); }
+            .modal { background-color: rgba(255, 255, 255, 0.98); }
+
+            /* Grille sur 3 colonnes */
+            .project-grid-wrapper {
+                grid-template-columns: repeat(3, 1fr);
+                grid-auto-rows: 140px;
+                grid-auto-flow: dense; /* bouche les trous de la mosaïque */
+            }
+            .mosaic-item { height: auto; border-radius: 45px; /* Arrondis de ta maquette */ }
+            .box-grand-rouge { grid-column: span 2; grid-row: span 2; }
+            .box-boite-bleue, .box-smoothie, .box-carnaval, .box-heros { grid-row: span 2; }
+
+            .contact-grid { grid-template-columns: 1fr 1fr; gap: 50px 24px; }
+            .contact-logo { height: 193px; }
+        }
+
+        /* =========================================================
+           GRANDE TABLETTE / ORDINATEUR : à partir de 901px de large
+           Grille stricte 7 colonnes, comme sur la maquette
+           ========================================================= */
+        @media (min-width: 901px) {
+            .project-grid-wrapper {
+                grid-template-columns: repeat(7, 1fr); /* 7 colonnes parfaites comme sur ton dessin */
+                grid-auto-rows: 150px; /* Ajuste la hauteur de ligne pour garder les bonnes proportions */
+                grid-auto-flow: row;
+            }
+
+            /* POSITIONNEMENT EXACT COLONNE PAR COLONNE POUR CORRESPONDRE AU DESSIN */
+            .box-boite-bleue { grid-column: 1; grid-row: 1 / span 2; }
+            .box-smoothie     { grid-column: 1; grid-row: 3 / span 2; }
+
+            .box-rouge-haut1  { grid-column: 2 / span 1; grid-row: 1; }
+            .box-grand-rouge  { grid-column: 2 / span 4; grid-row: 2 / span 2; }
+            .box-rouge-bas1   { grid-column: 2 / span 2; grid-row: 4; }
+
+            .box-cafe         { grid-column: 3 / span 2; grid-row: 1; }
+
+            .box-rouge-haut2  { grid-column: 5; grid-row: 1; }
+            .box-rouge-bas2   { grid-column: 4 / span 1; grid-row: 4; }
+            .box-rouge-bas3   { grid-column: 5; grid-row: 4; }
+
+            .box-carnaval     { grid-column: 6 / span 2; grid-row: 1 / span 2; }
+            .box-heros        { grid-column: 6 / span 2; grid-row: 3 / span 2; }
+        }
+
+        /* =========================================================
+           ORDINATEUR : à partir de 1025px de large
+           ========================================================= */
+        @media (min-width: 1025px) {
+            /* Menu complet en haut, centré sur la grille ; plus de burger */
+            .navbar {
+                left: 50%;
+                transform: translateX(-50%);
+                max-width: var(--max-largeur-grille);
+                padding: 30px 24px;
+            }
+            /* La barre blanche est plus fine que le menu de l'accueil */
+            .navbar.nav-solid { padding-top: 16px; padding-bottom: 16px; }
+            .desktop-nav { display: flex; }
+            .burger-trigger { display: none; }
+
+            /* Fiche projet sur 2 colonnes : image à gauche, texte à droite */
+            .modal-grid { grid-template-columns: 1.2fr 1fr; gap: 50px; }
+            .modal-left-col { position: sticky; top: 40px; }
+            .modal-main-img { max-height: 75vh; }
+        }
+        /* Zone bleue Contact : sa propre couche, couleur de fond toujours présente */
+#contact {
+    transform: translateZ(0);
+    background-color: #375ea9;
+}
+.contact-logo,
+.hero-bg-motif {
+    backface-visibility: hidden;
+}

@@ -4,579 +4,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tristan Damour - Portfolio</title>
+    <link rel="stylesheet" href="style.css">
+git     <link rel="icon" type="image/svg+xml" href="img/logo.svg">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Martel+Sans:wght@600;900&family=Schibsted+Grotesk:wght@900&display=swap" rel="stylesheet">
+
+    <!-- Préchargement des éléments visibles dès l'ouverture -->
+    <link rel="preload" as="image" href="img/logo.svg">
+    <link rel="preload" as="image" href="img/MOTIF_2.svg">
     
-    <style>
-        /* =========================================================
-           CSS ÉCRIT EN « MOBILE FIRST »
-           1. Tout le haut du fichier = la version TÉLÉPHONE.
-           2. Tout en bas, les blocs @media (min-width: ...) ajoutent
-              les changements pour les écrans plus grands :
-              - à partir de 601px  : tablette
-              - à partir de 901px  : grande tablette / petit ordi (grille 7 colonnes)
-              - à partir de 1025px : ordinateur (menu complet en haut)
-           ========================================================= */
-
-        :root {
-            --bleu-principal: #6aa6d9;
-            --texte-noir: #1a1a1a;
-            --transition-douce: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            --gris-tres-clair: #fcfcfc;
-            --bordure: #eeeeee;
-            --overlay-couleur: rgba(26, 26, 26, 0.8);
-            
-            /* Polices harmonisées */
-            --font-titre: 'Schibsted Grotesk', 'Arial Black', sans-serif;
-            --font-corps: 'Martel Sans', Helvetica, sans-serif;
-
-            /* Grille InDesign (12 cols de 88px + 11 gouttières de 24px = 1320px) */
-            --max-largeur-grille: 1320px;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        html { scroll-behavior: smooth; scroll-padding-top: 100px; }
-
-        body {
-            font-family: var(--font-corps);
-            background-color: white;
-            color: var(--texte-noir);
-            line-height: 1.6;
-            overflow-x: hidden;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* --- NAVIGATION FIXE --- */
-        .navbar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            padding: 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 4000;
-            transition: padding var(--transition-douce);
-        }
-
-        /* Barre blanche pleine largeur avec une fine ligne en bas,
-           affichée dès qu'on a quitté l'accueil bleu (classe nav-solid ajoutée en JS) */
-        .navbar::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 50%;
-            width: 100vw;
-            transform: translateX(-50%);
-            background: white;
-            border-bottom: 1px solid var(--bordure);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-            z-index: -1;
-        }
-        .navbar.nav-solid::before { opacity: 1; }
-
-        .logo-link { display: block; width: 45px; transition: var(--transition-douce); }
-        .logo-svg { width: 100%; filter: brightness(0) invert(1); transition: var(--transition-douce); }
-        .logo-dark { filter: none; }
-
-        /* Menu en ligne : caché sur téléphone, affiché sur ordinateur (voir en bas) */
-        .desktop-nav { display: none; gap: 30px; }
-        .desktop-nav a {
-            color: white;
-            text-decoration: none;
-            font-size: clamp(1rem, 1.5vw, 1.2rem);
-            font-weight: 600;
-            transition: opacity 0.3s ease, color 0.3s ease;
-        }
-        .desktop-nav a:hover { opacity: 0.7; }
-        .desktop-nav.is-dark a { color: var(--texte-noir); }
-
-        /* --- NAVIGATION BURGER (MOBILE) --- */
-        .burger-trigger {
-            position: fixed;
-            top: 38px;
-            right: 24px;
-            width: 30px;
-            height: 20px;
-            background: none;
-            border: none;
-            cursor: pointer;
-            z-index: 5000;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-
-        .burger-trigger span {
-            display: block;
-            width: 100%;
-            height: 2px;
-            background: white;
-            transition: var(--transition-douce);
-            border-radius: 2px;
-        }
-
-        .burger-trigger.is-dark span { background: var(--texte-noir); }
-        .burger-active span:nth-child(1) { transform: translateY(9px) rotate(45deg) !important; background: var(--texte-noir) !important; }
-        .burger-active span:nth-child(2) { opacity: 0; }
-        .burger-active span:nth-child(3) { transform: translateY(-9px) rotate(-45deg) !important; background: var(--texte-noir) !important; }
-
-        .full-menu {
-            position: fixed;
-            inset: 0;
-            background: white;
-            z-index: 4500;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            transform: translateY(-100%);
-            transition: transform 0.6s cubic-bezier(0.85, 0, 0.15, 1);
-        }
-
-        .full-menu.active { transform: translateY(0); }
-        .full-menu ul { list-style: none; text-align: center; }
-        .full-menu li { margin: 25px 0; }
-        .full-menu a {
-            text-decoration: none;
-            color: var(--texte-noir);
-            font-size: 2rem;
-            font-weight: 900;
-            font-family: var(--font-titre);
-            text-transform: uppercase;
-        }
-
-        /* --- SECTION HERO (ACCUEIL) --- */
-        .section-hero {
-            background-color: var(--bleu-principal);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 120px 0 40px 0;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .hero-bg-motif {
-            position: absolute;
-            right: 0;
-            bottom: 0;
-            height: 100%;
-            width: auto;
-            pointer-events: none;
-            opacity: 0.55; 
-            z-index: 1;
-            filter: brightness(0) invert(1); 
-        }
-
-        .hero-container {
-            max-width: var(--max-largeur-grille);
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-start;
-            color: white;
-            padding: 0 20px;
-            z-index: 2;
-        }
-
-        .hero-title { 
-            font-family: var(--font-titre);
-            line-height: 1.05; 
-            margin-bottom: 20px; 
-        }
-        .hero-title .main-title { font-size: clamp(3.5rem, 10vw, 10.5rem); display: block; }
-        .hero-title .sub-title { font-size: clamp(2rem, 5vw, 5.5rem); display: block; }
-        
-        .hero-subtitle { 
-            font-size: clamp(1.1rem, 2vw, 1.4rem); 
-            font-weight: 600; 
-            opacity: 0.9; 
-        }
-
-        .scroll-indicator {
-            position: absolute;
-            bottom: 40px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: calc(100% - 40px);
-            max-width: var(--max-largeur-grille);
-            z-index: 3;
-            background: none;
-            border: none;
-            display: flex;
-            justify-content: flex-start;
-        }
-        
-        .scroll-indicator-btn {
-            background-color: white;
-            border: none;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 16px;
-            border-radius: 50px;
-            font-family: var(--font-corps);
-            font-size: 0.8rem;
-            font-weight: 900;
-            color: var(--texte-noir);
-            text-decoration: none;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            transition: transform 0.3s ease, opacity 0.3s ease;
-        }
-        
-        .scroll-indicator-btn:hover {
-            transform: translateY(2px);
-            opacity: 0.95;
-        }
-        
-        .scroll-indicator-btn::after {
-            content: '';
-            display: inline-block;
-            width: 6px;
-            height: 6px;
-            border-right: 2px solid var(--texte-noir);
-            border-bottom: 2px solid var(--texte-noir);
-            transform: rotate(45deg);
-            margin-top: -3px;
-        }
-
-        /* --- SECTIONS STANDARDS --- */
-        .section-white { 
-            min-height: 100vh;
-            padding: 60px 0;
-            position: relative;
-        }
-
-        .section-container {
-            max-width: var(--max-largeur-grille);
-            margin: 0 auto;
-            padding: 0 20px;
-            width: 100%;
-        }
-
-        .section-title {
-            font-family: var(--font-titre);
-            font-size: clamp(1.8rem, 5vw, 2.5rem);
-            text-transform: uppercase;
-            margin-bottom: 50px;
-            color: var(--bleu-principal);
-        }
-
-        /* --- GRILLE DES PROJETS --- */
-        /* Téléphone : une seule colonne, les cases les unes sous les autres.
-           Tablette (3 colonnes) et ordinateur (7 colonnes) : voir en bas. */
-        .project-grid-wrapper {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 24px;
-            width: 100%;
-        }
-
-        /* --- DESIGN DE CHAQUE BLOC --- */
-        .mosaic-item {
-            position: relative;
-            display: block;
-            overflow: hidden;
-            background-size: cover;
-            background-position: center;
-            background-color: #f0f0f0;
-            border-radius: 25px;
-            height: 260px;
-            cursor: pointer;
-            text-decoration: none;
-            color: white;
-        }
-
-        /* Formats alternatifs spécifiques */
-        .item-circle { border-radius: 50%; } /* Cercle parfait pour le petit bouton isolé */
-        .red-placeholder { background-color: #f00000; }
-
-        /* Effets de survol (Hover) */
-        .mosaic-overlay {
-            position: absolute;
-            inset: 0;
-            background-color: var(--overlay-couleur);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            opacity: 0;
-            transition: opacity 0.4s ease;
-            padding: 20px;
-            text-align: center;
-        }
-
-        .mosaic-overlay h3 {
-            font-family: var(--font-titre);
-            font-size: 1.2rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            margin-bottom: 5px;
-            transform: translateY(10px);
-            transition: transform 0.4s ease;
-        }
-
-        .mosaic-overlay p {
-            font-size: 0.8rem;
-            opacity: 0.7;
-            transform: translateY(10px);
-            transition: transform 0.4s ease 0.1s;
-        }
-
-        .mosaic-item:hover .mosaic-overlay { opacity: 1; }
-        .mosaic-item:hover h3, .mosaic-item:hover p { transform: translateY(0); }
-
-        /* Écrans tactiles : pas de survol possible, donc le titre est toujours visible en bas de l'image */
-        @media (hover: none) {
-            .mosaic-overlay {
-                opacity: 1;
-                justify-content: flex-end;
-                background: linear-gradient(to top, rgba(26, 26, 26, 0.8), transparent 60%);
-            }
-            .mosaic-overlay h3, .mosaic-overlay p { transform: none; }
-            .mosaic-overlay p { opacity: 0.9; }
-        }
-
-        /* --- CONTACT --- */
-        #contact {
-            background-color: var(--bleu-principal);
-            padding-bottom: 0; 
-        }
-
-        #contact .section-title {
-            color: white;
-        }
-
-        .contact-container {
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            min-height: auto;
-            background-color: var(--bleu-principal);
-            padding: 40px 0 0 0; 
-        }
-
-        .contact-grid {
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 40px;
-            width: 100%;
-            margin-top: 20px;
-        }
-
-        .contact-block {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .contact-block h3 {
-            font-family: var(--font-titre);
-            font-size: 1.1rem;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            color: white;
-        }
-
-        .contact-block p, .contact-block a {
-            font-size: clamp(1.1rem, 2vw, 1.4rem);
-            color: white;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .contact-block a:hover { opacity: 0.8; }
-
-        .contact-footer {
-            display: flex;
-            justify-content: flex-end;
-            width: 100%;
-            margin-top: 50px;
-        }
-
-        /* Même logo que la barre de menu, en blanc ; la hauteur fixe sa taille */
-        .contact-logo {
-            width: auto;
-            height: 140px;
-            object-fit: contain;
-            display: block;
-            opacity: 0.9;
-            filter: brightness(0) invert(1); 
-            transition: opacity 0.3s ease;
-        }
-        
-        .contact-logo:hover { opacity: 1; }
-
-        /* --- MODALE --- */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 6000;
-            inset: 0;
-            background-color: white;
-            backdrop-filter: blur(10px);
-            justify-content: center;
-            align-items: flex-start;
-            padding: 80px 20px;
-            overflow-y: auto;
-        }
-
-        .modal-grid {
-            width: 100%;
-            max-width: var(--max-largeur-grille);
-            display: grid;
-            grid-template-columns: 1fr;
-            gap: 35px;
-            align-items: start;
-            margin: 0 auto;
-        }
-
-        .modal-close {
-            position: fixed;
-            top: 25px;
-            right: 5%;
-            color: var(--texte-noir);
-            font-size: 35px;
-            cursor: pointer;
-            z-index: 7000;
-            transition: transform 0.3s ease;
-        }
-        .modal-close:hover { transform: scale(1.2); }
-
-        .modal-main-img {
-            width: 100%;
-            height: auto;
-            max-height: 50vh;
-            object-fit: contain;
-            border-radius: 4px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-            display: block;
-        }
-
-        .modal-right-col {
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-            text-align: left;
-        }
-
-        .modal-extra-images {
-            display: flex;
-            flex-direction: column;
-            gap: 15px;
-            width: 100%;
-        }
-
-        .modal-extra-images img {
-            width: 100%;
-            height: auto;
-            object-fit: cover;
-            border-radius: 4px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.04);
-        }
-
-        .modal-info h3 { 
-            font-family: var(--font-titre);
-            text-transform: uppercase; 
-            color: var(--bleu-principal); 
-            font-size: 2rem;
-            margin-bottom: 12px; 
-            letter-spacing: 1px;
-        }
-
-        .modal-info p {
-            color: var(--texte-noir);
-            font-size: 1rem;
-            opacity: 0.85;
-            line-height: 1.7;
-            white-space: pre-line;
-        }
-
-        /* =========================================================
-           TABLETTE : à partir de 601px de large
-           ========================================================= */
-        @media (min-width: 601px) {
-            .section-white { padding: 100px 0; }
-            .section-container { padding: 0 24px; }
-            .hero-container { padding: 0 24px; }
-            .scroll-indicator { width: calc(100% - 48px); }
-            .modal { background-color: rgba(255, 255, 255, 0.98); }
-
-            /* Grille sur 3 colonnes */
-            .project-grid-wrapper {
-                grid-template-columns: repeat(3, 1fr);
-                grid-auto-rows: 140px;
-                grid-auto-flow: dense; /* bouche les trous de la mosaïque */
-            }
-            .mosaic-item { height: auto; border-radius: 45px; /* Arrondis de ta maquette */ }
-            .box-grand-rouge { grid-column: span 2; grid-row: span 2; }
-            .box-boite-bleue, .box-smoothie, .box-carnaval, .box-heros { grid-row: span 2; }
-
-            .contact-grid { grid-template-columns: 1fr 1fr; gap: 50px 24px; }
-            .contact-logo { height: 193px; }
-        }
-
-        /* =========================================================
-           GRANDE TABLETTE / ORDINATEUR : à partir de 901px de large
-           Grille stricte 7 colonnes, comme sur la maquette
-           ========================================================= */
-        @media (min-width: 901px) {
-            .project-grid-wrapper {
-                grid-template-columns: repeat(7, 1fr); /* 7 colonnes parfaites comme sur ton dessin */
-                grid-auto-rows: 150px; /* Ajuste la hauteur de ligne pour garder les bonnes proportions */
-                grid-auto-flow: row;
-            }
-
-            /* POSITIONNEMENT EXACT COLONNE PAR COLONNE POUR CORRESPONDRE AU DESSIN */
-            .box-boite-bleue { grid-column: 1; grid-row: 1 / span 2; }
-            .box-smoothie     { grid-column: 1; grid-row: 3 / span 2; }
-
-            .box-rouge-haut1  { grid-column: 2 / span 1; grid-row: 1; }
-            .box-grand-rouge  { grid-column: 2 / span 4; grid-row: 2 / span 2; }
-            .box-rouge-bas1   { grid-column: 2 / span 2; grid-row: 4; }
-
-            .box-cafe         { grid-column: 3 / span 2; grid-row: 1; }
-
-            .box-rouge-haut2  { grid-column: 5; grid-row: 1; }
-            .box-rouge-bas2   { grid-column: 4 / span 1; grid-row: 4; }
-            .box-rouge-bas3   { grid-column: 5; grid-row: 4; }
-
-            .box-carnaval     { grid-column: 6 / span 2; grid-row: 1 / span 2; }
-            .box-heros        { grid-column: 6 / span 2; grid-row: 3 / span 2; }
-        }
-
-        /* =========================================================
-           ORDINATEUR : à partir de 1025px de large
-           ========================================================= */
-        @media (min-width: 1025px) {
-            /* Menu complet en haut, centré sur la grille ; plus de burger */
-            .navbar {
-                left: 50%;
-                transform: translateX(-50%);
-                max-width: var(--max-largeur-grille);
-                padding: 30px 24px;
-            }
-            /* La barre blanche est plus fine que le menu de l'accueil */
-            .navbar.nav-solid { padding-top: 16px; padding-bottom: 16px; }
-            .desktop-nav { display: flex; }
-            .burger-trigger { display: none; }
-
-            /* Fiche projet sur 2 colonnes : image à gauche, texte à droite */
-            .modal-grid { grid-template-columns: 1.2fr 1fr; gap: 50px; }
-            .modal-left-col { position: sticky; top: 40px; }
-            .modal-main-img { max-height: 75vh; }
-        }
-    </style>
+    
+    
 </head>
 <body>
+    
 
     <button class="burger-trigger" id="burgerBtn" aria-label="Menu">
         <span></span><span></span><span></span>
@@ -642,18 +85,18 @@
                 </div>
 
                 <!-- Colonne 2, en haut (petite case) : Covering Kangoo -->
-                <div class="mosaic-item box-rouge-haut1" data-project="p4" style="background-image: url('img/covering-kangoo-romeo.jpg');">
+                <div class="mosaic-item box-rouge-haut1" data-project="p4" style="background-image: url('img/covering-kangoo-romeo.webp');">
                     <div class="mosaic-overlay"><h3>Roméo</h3><p>Covering</p></div>
                 </div>
 
                 <!-- Colonnes 3 et 4, en haut (case horizontale) : Nespresso -->
-                <div class="mosaic-item box-cafe" data-project="p2" style="background-image: url('img/nespresso-maya.jpg');">
+                <div class="mosaic-item box-cafe" data-project="p2" style="background-image: url('img/nespresso-maya.webp');">
                     <div class="mosaic-overlay"><h3>Nespresso</h3><p>Identité visuelle</p></div>
                 </div>
 
                 <!-- Colonne 5, en haut (petite case) : Covering Fiat -->
-                <div class="mosaic-item box-rouge-haut2" data-project="p5" style="background-image: url('img/covering-fiat-odile.jpg');">
-                    <div class="mosaic-overlay"><h3>Odile</h3><p>Covering</p></div>
+                <div class="mosaic-item box-rouge-haut2" data-project="p5" style="background-image: url('img/Derma’lys_1.webp');">
+                    <div class="mosaic-overlay"><h3>Derma’lys </h3><p>Dépliant et carte de visite</p></div>
                 </div>
 
                 <!-- Colonne 5, en bas (rond) : Animations -->
@@ -662,32 +105,32 @@
                 </div>
 
                 <!-- Centre (grande case) : Oasis × Nike -->
-                <div class="mosaic-item box-grand-rouge" data-project="p7" style="background-image: url('img/oasis-nike.jpg');">
+                <div class="mosaic-item box-grand-rouge" data-project="p7" style="background-image: url('img/oasis-nike.webp');">
                     <div class="mosaic-overlay"><h3>Oasis × Nike</h3><p>Cobranding</p></div>
                 </div>
 
                 <!-- Colonnes 6 et 7, en haut : Carnaval -->
-                <div class="mosaic-item box-carnaval" data-project="p8" style="background-image: url('img/carnaval.jpg');">
+                <div class="mosaic-item box-carnaval" data-project="p8" style="background-image: url('img/carnaval.webp');">
                     <div class="mosaic-overlay"><h3>Carnaval</h3><p>Affiche</p></div>
                 </div>
 
                 <!-- Colonne 1, en bas (case verticale) : Étui Oral-B -->
-                <div class="mosaic-item box-smoothie" data-project="p3" style="background-image: url('img/etui-oral-b.jpg');">
+                <div class="mosaic-item box-smoothie" data-project="p3" style="background-image: url('img/etui-oral-b 2.webp');">
                     <div class="mosaic-overlay"><h3>Oral-B</h3><p>Packaging</p></div>
                 </div>
 
                 <!-- Colonnes 2 et 3, en bas (case horizontale) : Solid Rénovation -->
-                <div class="mosaic-item box-rouge-bas1" data-project="p9" style="background-image: url('img/solid-renovation-carte-recto.png');">
+                <div class="mosaic-item box-rouge-bas1" data-project="p9" style="background-image: url('img/solid-renovation-carte-recto.webp');">
                     <div class="mosaic-overlay"><h3>Solid Rénovation</h3><p>Carte de visite et covering</p></div>
                 </div>
 
                 <!-- Colonne 4, en bas (petite case) : Covering Mini -->
-                <div class="mosaic-item box-rouge-bas2" data-project="p10" style="background-image: url('img/covering-mini-cindy.jpg');">
-                    <div class="mosaic-overlay"><h3>Cindy</h3><p>Covering</p></div>
+                <div class="mosaic-item box-rouge-bas2" data-project="p10" style="background-image: url('img/Presentatin logo tristan.webp');">
+                    <div class="mosaic-overlay"><h3>Monocrame TD </h3><p>Conseption de logo </p></div>
                 </div>
 
                 <!-- Colonnes 6 et 7, en bas : Héros et Légendes -->
-                <div class="mosaic-item box-heros" data-project="p11" style="background-image: url('img/heros-dc.jpg');">
+                <div class="mosaic-item box-heros" data-project="p11" style="background-image: url('img/heros-dc.webp');">
                     <div class="mosaic-overlay"><h3>Héros</h3><p>Affiche d'exposition</p></div>
                 </div>
 
@@ -742,41 +185,62 @@
                 mainImage: "img/etui-airpods.jpg",
                 desc: `Projet Packaging : Conception & Fabrication d'un étui sur-mesure
 Dans le cadre de mon stage, j'ai conçu et fabriqué de A à Z un étui sur-mesure pour un packaging d'écouteurs. Ce projet m'a permis d'intervenir sur l'intégralité de la chaîne graphique et industrielle de production.
+
 * Conception structurelle : Prise de mesures précises au pied à coulisse et modélisation du patron et de la cale sous ArtiosCAD.
 * Design & Prépresse : Création du décor graphique sur Adobe Illustrator et Photoshop (univers visuel aux couleurs de l'UBB). Respect rigoureux des contraintes d'impression : images 300 dpi en CMJN, vectorisation à la plume, gestion des débords, du facing et du trapping.
 * Façonnage & Fabrication : Export PDF prépresse, impression sur papier brillant, contrecollage sur carton, puis découpe sur table automatisée, rainurage, pliage et assemblage final.
+
 Compétences clés : Chaîne graphique globale, rigueur technique prépresse, autonomie sur logiciels PAO et machines de façonnage.`,
-                imagesBelow: ["img/etui-airpods-illustrator.jpg"]
+                imagesBelow: ["img/etui-airpods-illustrator.webp"]
             },
             "p2": {
                 title: "Nespresso Concept",
-                mainImage: "img/nespresso-maya.jpg",
-                desc: "Création et packaging graphique autour de la marque de café Nespresso. Travail sur les motifs et l'identité de marque.",
-                imagesBelow: ["img/nespresso-bandeau.jpg"]
+                mainImage: "img/nespresso-maya.webp",
+                desc: `Projet Graphique : Recherche iconographique & planches (Nespresso « Maya Puebla »)
+Dans le cadre de ce projet fictif pour Nespresso autour de la capsule « Maya Puebla » (à l'occasion de l'année de la France et de la marque en 2025), j'ai réalisé la recherche iconographique, la préparation visuelle et la mise en page de planches autour de l'univers du café et de la culture maya.
+
+* Veille & Recherche iconographique : Recherche d'images et de références visuelles en lien avec le sujet (univers du café, motifs et esthétique maya, ambiance de la capsule) afin d'alimenter la démarche de création et la planche tendance.
+* Détourage & Retouche (Photoshop) : Sélection et détourage de visuels sur Photoshop pour isoler les éléments graphiques et faciliter leur intégration propre dans la composition.
+* Mise en page éditoriale (InDesign) : Assemblage des visuels, des textes et de la hiérarchie graphique sur InDesign pour structurer la planche et mettre en valeur l'univers du projet.
+
+Compétences clés : Recherche iconographique & planche tendance, détourage et préparation d'images (Adobe Photoshop), mise en page éditoriale (Adobe InDesign), respect de l'univers de marque.
+`,
+                imagesBelow: ["img/nespresso-bandeau.webp"]
             },
             "p3": {
                 title: "Étui Oral-B Vitality TriZone",
-                mainImage: "img/etui-oral-b.jpg",
+                mainImage: "img/etui-oral-b 2.webp",
                 desc: `Projet Packaging : Conception d'un étui pour brosse à dents (Oral-B)
 Pour ce projet de packaging pour la brosse à dents électrique Oral-B Vitality TriZone, j'ai réalisé la création technique et graphique complète d'un étui en volume.
+
 * Structure & Tracé technique : Réalisation de la forme de découpe vectorielle avec codage couleur normalisé (noir pour les contours de découpe, rouge pour les lignes de pli et vert pour les mesures).
 * Design & Identité de marque : Déclinaison de la charte graphique Oral-B en travaillant un jeu de deux bleus (bleu marine et bleu roi). Intégration dynamique des visuels détourés de la brosse à dents sur le facing et les côtés.
 * Mise en page PAO & Prépresse : Hiérarchisation des textes (descriptifs généraux, caractéristiques techniques, conseils). Intégration des logos, éléments réglementaires (picto CE, recyclage, code-barres) et repères d'impression (gamme de contrôle CMJN).
+
 Compétences clés : Création de tracés de découpe/plis, respect des codes de marque, PAO & mise en page technique packaging.
 `,
-                imagesBelow: ["img/etui-oral-b-gabarit.jpg"]
+                imagesBelow: ["img/etui-oral-b-gabarit.webp"]
             },
             "p4": {
                 title: "Covering « Roméo, coiffeur pour bobo »",
-                mainImage: "img/covering-kangoo-romeo.jpg",
+                mainImage: "img/covering-kangoo-romeo.webp",
                 desc: "Habillage d'un Renault Kangoo pour un coiffeur à domicile, sur les quatre vues du véhicule.",
                 imagesBelow: []
             },
             "p5": {
-                title: "Covering « Odile, paysagiste »",
-                mainImage: "img/covering-fiat-odile.jpg",
-                desc: "Habillage d'un Fiat Ducato pour une paysagiste à domicile, sur les quatre vues du véhicule.",
-                imagesBelow: []
+                title: "Déplian et carte de visite Derma’lys »",
+                mainImage: "img/Derma’lys_1.webp",
+                desc:`Projet Graphique : Maquette & Édition d'un dépliant 3 volets (Derma’lys) 
+Pour l'institut d'esthétique Derma’lys à Mérignac, j'ai conçu la nouvelle maquette de son dépliant tarifaire 3 volets (format A4 accordéon). L'enjeu était de renouveler l'image visuelle en s'inspirant d'un concept IA fourni par la cliente, tout en préservant la structure existante.
+
+* Direction artistique & Univers visuel : Création d'une charte douce et élégante (fond dégradé rose poudré à blanc, éléments vectoriels) axée sur le bien-être.
+* Mise en page & Hiérarchisation PAO : Structuration et organisation d'une forte densité d'informations (grilles tarifaires maquillage, manucure, soins, épilations) pour garantir une lisibilité optimale sur les logiciels Adobe CC.
+* Intégration & Prépresse : Intégration du logo, d'illustrations, d'un QR code et d'un plan d'accès vectoriel. Vérification rigoureuse des contraintes d'impression et des marges de pliage avant validation.
+
+Compétences clés : Design éditorial / PAO, hiérarchisation de l'information, respect de charte graphique et préparation prépresse.
+`, 
+
+                imagesBelow: ["img/Derma’lys_2.webp" , "img/carte de visite derma'lys-01.webp", "img/carte de visite derma'lys 02.webp"]
             },
             "p6": {
                 title: "Animations",
@@ -786,41 +250,95 @@ Compétences clés : Création de tracés de découpe/plis, respect des codes de
             },
             "p7": {
                 title: "Oasis × Nike",
-                mainImage: "img/oasis-nike.jpg",
-                desc: "Cobranding entre Oasis et Nike dans le cadre de la FIBA EuroBasket : création de maillots de basket mêlant les personnages Oasis et les baskets Nike.",
-                imagesBelow: ["img/oasis-nike-maillots.jpg"]
+                mainImage: "img/oasis-nike.webp",
+                desc:`Projet Illustration & Co-branding : Création d'un visuel textile (Oasis × Nike)
+Dans le cadre de ce projet fictif de co-branding entre Oasis et Nike pour la FIBA EuroBasket 2025, j'ai conçu une illustration circulaire destinée à habiller l'avant de maillots de basket-ball pour un public jeune (8-17 ans).
+
+* Recherche & Crayonnés : Réalisation de croquis préparatoires (roughs) pour explorer la composition, jouer sur les plans (premier plan, arrière-plan, zooms) et équilibrer le mélange entre couleurs vitaminées et niveaux de gris.
+* Illustration vectorielle (Illustrator) : Mise en place et vectorisation de la scène au sein d'un format circulaire de 13 cm de diamètre, en imbriquant de façon dynamique les personnages emblématiques d'Oasis (les « p'tits fruits ») et les chaussures de basket Nike.
+* Mise en situation & Rendu client : Intégration de la création finale sur le fichier client (maillot aux couleurs de la FIBA) via un mockup réaliste afin de valider l'impact visuel et la lisibilité du motif porté.
+
+Compétences clés : Co-branding & respect des univers de marque, illustration vectorielle (Adobe Illustrator), recherche graphique (roughs), mise en situation sur mockup.
+`,
+                imagesBelow: ["img/oasis-nike-maillots.webp"]
             },
             "p8": {
                 title: "Carnaval Déambulation",
-                mainImage: "img/carnaval.jpg",
+                mainImage: "img/carnaval.webp",
                 desc: "Conception de l'affiche officielle pour la déambulation de Carnaval à destination des collèges et lycées.",
                 imagesBelow: []
             },
             "p9": {
                 title: "Solid Rénovation",
-                mainImage: "img/solid-renovation-carte-recto.png",
-                desc: `On ma confier la réalisation complète d’un marquage sur des véhicule Solid Rénovation lors de mon stage chez Pano Mérignac : habillage complet de deux véhicules utilitaires et création de cartes de visite professionnelles.
-* Conception & Vectorisation : Vectorisation du logo et création des visuels sur Adobe Illustrator à partir des éléments de référence du client.
-* Prépresse & Gabarits : Adaptation rigoureuse des gabarits techniques sur mesure pour les véhicules (petit camion et grand fourgon), et conception des cartes au format standard $85 \times 55\text{ mm}$ recto-verso.
+                mainImage: "img/solid-renovation-carte-recto.webp",
+                desc: `On m’a confié la réalisation complète d’un marquage sur des véhicules Solid Rénovation lors de mon stage chez Pano Mérignac : habillage complet de deux véhicules utilitaires et création de cartes de visite professionnelles.
+
+                * Conception & Vectorisation : Vectorisation du logo et création des visuels sur Adobe Illustrator à partir des éléments de référence du client.
+* Prépresse & Gabarits : Adaptation rigoureuse des gabarits techniques sur mesure pour les véhicules (petit camion et grand fourgon), et conception des cartes au format standard 85 × 55 mm recto-verso.
 * Production & Façonnage : Préparation des fichiers numériques (échelle 1:1, fonds perdus), impression sur traceur, plastification, détourage au plotter et validation du BAT auprès du client.
 * Pose en Atelier : Application minutieuse et pose finale des visuels sur les carrosseries des deux véhicules.
+
 Compétences clés : Maîtrise de la chaîne prépresse, logiciels PAO, techniques de découpe et pose en signalétique.
 `,
-                imagesBelow: ["img/solid-renovation-carte-verso.png", "img/solid-renovation-camion.png"]
+                imagesBelow: ["img/solid-renovation-carte-verso.webp", "img/solid-renovation-camion.webp"]
             },
             "p10": {
-                title: "Covering « L'atelier de Cindy »",
-                mainImage: "img/covering-mini-cindy.jpg",
-                desc: "Habillage d'une Mini Cooper pour une prothésiste ongulaire, sur les quatre vues du véhicule.",
+                title: "Mon identité de marque »",
+                mainImage: "img/Presentatin logo tristan.webp",
+                desc: `Projet Identité visuelle : Création d'un monogramme personnel (TD)
+Dans le cadre de ce projet personnel, j'ai conçu mon identité visuelle autour d'un monogramme « TD » et structuré une planche de présentation regroupant le logotype, la palette chromatique, la typographie et les principes de déclinaison.
+
+* Recherche & Prototypage : Veille et recherche d'inspirations sur Internet, suivies de plusieurs essais et prototypes pour affiner la forme du monogramme, l'imbrication des lettres et l'intégration d'un motif étoilé.
+* Création vectorielle & Typographie (Illustrator) : Construction du monogramme sur Illustrator à partir d'une base typographique vectorisée et retravaillée, associée à la police Satoshi pour les éléments d'accompagnement.
+* Charte & Déclinaisons : Définition de la palette (bleu dominant #375ea9, variante claire #b3badf et tons sombres #020200 / #3c3c3b), mise au point des versions positif/négatif et création d'un motif répétitif en arrière-plan sur la planche d'identité.
+
+Compétences clés : Identité visuelle & monogramme, création vectorielle (Adobe Illustrator), recherche & prototypage, déclinaison de charte (couleurs, positif/négatif, motif).
+`,
                 imagesBelow: []
             },
             "p11": {
-                title: "Art des Héros et des Légendes",
-                mainImage: "img/heros-dc.jpg",
-                desc: "Mise en page, traitement d'image et préparation prépresse pour une exposition sur l'univers DC Comics.",
+                title: "Affiche d'exposition Art des Héros et des Légendes",
+                mainImage: "img/heros-dc.webp",
+                desc: `Affiche d'exposition (Art des Héros et des Légendes)
+Dans le cadre de ce projet fictif d'affiche d'exposition autour de l'univers DC Comics, j'ai conçu un visuel destiné à susciter la curiosité et donner envie de découvrir l'exposition, en mettant en avant les personnages emblématiques, leurs symboles, leurs pouvoirs et l'ambiance de cet univers.
+
+* Recherche & Détourage (Photoshop) : Recherche d'images de super-héros et d'un décor de fond, suivie du détourage précis des personnages et de la préparation des visuels sur Photoshop.
+* Photomontage & Composition (Photoshop) : Réalisation d'un photomontage sur Photoshop afin de construire une composition forte, expressive et accrocheuse autour de l'univers DC.
+* Mise en page & Texte (InDesign) : Intégration et hiérarchisation des éléments textuels et informations d'exposition sur InDesign pour allier impact visuel et lisibilité.
+
+Compétences clés : Création d'affiche d'exposition, photomontage & détourage (Adobe Photoshop), mise en page & hiérarchisation de l'information (Adobe InDesign).
+`,
                 imagesBelow: []
             },
         };
+
+        /* ===== PRÉCHARGEMENT : tout se charge dès l'ouverture du site ===== */
+        const imageCache = []; // garde les images en mémoire : le navigateur ne les décharge plus
+
+        const preloadImage = (url) => new Promise((resolve) => {
+            const img = new Image();
+            img.decoding = 'async';
+            img.src = url;
+            imageCache.push(img);
+            const done = () => resolve();
+            if (img.decode) { img.decode().then(done).catch(done); }
+            else { img.onload = img.onerror = done; }
+        });
+
+        const preloadAll = async () => {
+            // 1) D'abord les images de la grille (celles qu'on voit en premier)
+            const mosaicUrls = [...document.querySelectorAll('.mosaic-item')]
+                .map(el => el.style.backgroundImage.replace(/^url\(["']?|["']?\)$/g, ''))
+                .filter(Boolean);
+            await Promise.all(mosaicUrls.map(preloadImage));
+
+            // 2) Ensuite les images des fiches projets (pour que la modale s'ouvre instantanément)
+            const modalUrls = Object.values(projectData)
+                .flatMap(p => [p.mainImage, ...(p.imagesBelow || [])])
+                .filter(u => !mosaicUrls.includes(u));
+            await Promise.all(modalUrls.map(preloadImage));
+        };
+        preloadAll();
 
         const burgerBtn = document.getElementById('burgerBtn');
         const fullMenu = document.getElementById('fullMenu');
@@ -901,7 +419,15 @@ Compétences clés : Maîtrise de la chaîne prépresse, logiciels PAO, techniqu
             desktopNav.classList.toggle('is-dark', pastHero);
             burgerBtn.classList.toggle('is-dark', pastHero);
         };
-        window.addEventListener('scroll', updateNavbar);
+
+        // Scroll plus fluide : on met à jour la barre une seule fois par image affichée
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                requestAnimationFrame(() => { updateNavbar(); ticking = false; });
+                ticking = true;
+            }
+        }, { passive: true });
         updateNavbar(); // si la page s'ouvre déjà plus bas (rechargement, lien #projets)
 
         document.querySelectorAll('.full-menu a').forEach(link => {
